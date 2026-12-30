@@ -1,4 +1,4 @@
-# 🎯 2027 方案 A 双证通关系统（软考高项 · 第4版 + CDGA 数据治理）
+﻿# 🎯 2027 方案 A 双证通关系统（软考高项 · 第4版 + CDGA 数据治理）
 
 [![Deploy Web PWA](https://github.com/DantesMortti/cert-prep-2027/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/DantesMortti/cert-prep-2027/actions/workflows/deploy-pages.yml)
 [![Build Android APK](https://github.com/DantesMortti/cert-prep-2027/actions/workflows/build-android-apk.yml/badge.svg)](https://github.com/DantesMortti/cert-prep-2027/actions/workflows/build-android-apk.yml)
@@ -13,7 +13,7 @@
    * 直接访问：**https://dantesmortti.github.io/cert-prep-2027/**
    * 在电脑 Edge / Chrome 浏览器打开后，点击地址栏右侧的 **“安装应用”** 图标（或页面内【云同步】→【一键安装为电脑桌面端应用】），即可固定到桌面与任务栏，断网亦可离线运行。
 2. **📱 安卓手机原生 App（晚间护眼刷题专版）**：
-   * 前往 **[GitHub Releases 最新版本页面](https://github.com/DantesMortti/cert-prep-2027/releases/latest)** 下载 **`CertPrep2027-Android-v1.0.apk`** 安装到手机。
+   * 前往 **[GitHub Releases 最新版本页面](https://github.com/DantesMortti/cert-prep-2027/releases/latest)** 下载 **`CertPrep2027-Android-v1.1.apk`** 安装到手机。
    * 内置完整离线题库，晚间 20:00 后自动开启**深色护眼模式（Slate Night Theme）**与底部单手拇指导航。
 3. **💻 Windows 本地一键启动**：
    * 克隆仓库后双击根目录下的 `启动本地桌面端.bat` 即可在本地 `http://localhost:8765` 运行。
@@ -51,3 +51,4 @@
 ## 📄 开源协议
 
 本项目基于 [MIT License](./LICENSE) 开源分享，祝 2027 年一战双证通关！
+

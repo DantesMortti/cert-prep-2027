@@ -1,4 +1,4 @@
-name: Build Android APK & Publish Release
+﻿name: Build Android APK & Publish Release
 
 on:
   push:
@@ -43,24 +43,25 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../../CertPrep2027-Android-v1.0.apk
-          ls -lh ../../CertPrep2027-Android-v1.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../CertPrep2027-Android-v1.1.apk
+          ls -lh ../../CertPrep2027-Android-v1.1.apk
 
       - name: Upload APK to Workflow Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: CertPrep2027-Android-APK
-          path: ./CertPrep2027-Android-v1.0.apk
+          path: ./CertPrep2027-Android-v1.1.apk
 
       - name: Publish Latest APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: "2027方案A双证刷题系统 (高项 + CDGA) Android 原生离线安装包 v1.0.0"
+          tag_name: v1.1.0
+          name: "2027方案A双证刷题系统 (高项 + CDGA) Android 原生离线安装包 v1.1.0"
           body: |
             ### 📱 安卓手机端直接安装说明
-            1. 在安卓手机浏览器中点击下方 **`CertPrep2027-Android-v1.0.apk`** 直接下载安装（如系统提示“未知来源应用”，允许安装即可）。
-            2. 安装包已**内置全部 617 道双证题库（软考高项第4版 509 题 + CDGA全17章 108 题）、26 张随身速记闪卡与 2027 全年 45 周备考路线**，支持断网 100% 纯离线刷题与夜间深色护眼模式。
+            1. 在安卓手机浏览器中点击下方 **`CertPrep2027-Android-v1.1.apk`** 直接下载安装（如系统提示“未知来源应用”，允许安装即可）。
+            2. 安装包已**内置全部 487 道双证题库（软考高项第4版 509 题 + CDGA全17章 108 题）、26 张随身速记闪卡与 2027 全年 45 周备考路线**，支持断网 100% 纯离线刷题与夜间深色护眼模式。
             3. 打开 App 进入底部 **【云同步】** 页签，填入你的 GitHub Personal Access Token（仅需 `gist` 权限），即可与电脑 Web 端 / 桌面端实时双向合并做题记录、3连对错题本与周计划进度！
-          files: ./CertPrep2027-Android-v1.0.apk
+          files: ./CertPrep2027-Android-v1.1.apk
           prerelease: false
+

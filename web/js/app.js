@@ -357,7 +357,7 @@
   // Training Expert Mode 3: Full Timed Mock Exam
   function startMockExam() {
     const meta = EXAM_META[curExam];
-    const bank = meta.bank();
+    const bank = meta.bank().filter(q => q.year !== '2027预测');
     const pool = [...bank].sort(() => Math.random() - 0.5).slice(0, Math.min(meta.mockCount, bank.length));
 
     specialMode = 'mock';
