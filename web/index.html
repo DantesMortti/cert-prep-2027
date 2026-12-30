@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>2027方案A双证通关系统（软考高项 + CDGA）</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="exam-switch" role="tablist" aria-label="切换备考科目">
+        <button class="exam-btn active" id="btnExamGx" onclick="App.switchExam('gaoxiang')">📘 高项 (5月)</button>
+        <button class="exam-btn" id="btnExamCdga" onclick="App.switchExam('cdga')">📗 CDGA (9月)</button>
+      </div>
+      <div class="top-actions">
+        <span class="chip" id="countdownChip">距考试 -- 天</span>
+        <button class="icon-btn" id="quickSyncBtn" onclick="App.triggerQuickSync()" title="双向云同步">
+          <span id="syncDot">☁️</span> <span id="syncShortText">同步</span>
+        </button>
+        <button class="icon-btn" id="themeBtn" onclick="App.toggleTheme()" title="切换夜间护眼/日间模式">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- TAB 1: DASHBOARD -->
+    <section class="view active" id="view-home">
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">今日已刷 / 晚间目标</div>
+          <div class="stat-val" id="stToday">0 / 15</div>
+          <div class="stat-sub" id="stStreak">连续打卡 0 天</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">当前科目总进度</div>
+          <div class="stat-val" id="stCoverage">0 / 0</div>
+          <div class="stat-sub" id="stAccuracy">累计正确率 0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">待消灭错题 (未满3连对)</div>
+          <div class="stat-val" id="stWrong" style="color:var(--err);">0</div>
+          <div class="stat-sub" id="stMastered">已毕业错题 0 道</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">2027 全年 45 周路线</div>
+          <div class="stat-val" id="stWeeks">0 / 16</div>
+          <div class="stat-sub">方案 A 阶段里程碑</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <button class="action-hero primary-hero" onclick="App.startNightSprint()">
+          <div>
+            <h3>🌙 晚间 15 题微刷闯关</h3>
+            <p>培训专家配比：60% 未做新题 + 40% 待复习错题，睡前 15 分钟单手轻松打卡并自动云同步</p>
+          </div>
+          <div style="margin-top:12px;font-weight:700;font-size:.88rem;">立即开始今晚闯关 →</div>
+        </button>
+
+        <button class="action-hero" onclick="App.startWrongDrill()">
+          <div>
+            <h3>🔥 错题攻坚（3连对毕业制）</h3>
+            <p>答错即归零，必须在不同轮次连续答对 3 次才算真正掌握并移出待攻坚队列</p>
+          </div>
+          <div style="margin-top:12px;font-weight:700;font-size:.88rem;color:var(--err);">进入错题消灭舱 →</div>
+        </button>
+
+        <button class="action-hero" onclick="App.startMockExam()">
+          <div>
+            <h3 id="mockHeroTitle">⏱️ 全真限时模考 (75题)</h3>
+            <p id="mockHeroDesc">按官方真实题量与及格线（高项75题45分 / CDGA 100题60分）限时抽卷诊断</p>
+          </div>
+          <div style="margin-top:12px;font-weight:700;font-size:.88rem;color:var(--primary);">开启周末全真模考 →</div>
+        </button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:1.02rem;">📊 分模块掌握度诊断（点击任意模块直接专项补弱）</h3>
+          <span style="font-size:.8rem;color:var(--text-muted);" id="examSubLabel">软考高项·第4版</span>
+        </div>
+        <div id="categoryDiagList"></div>
+      </div>
+
+      <div class="card" id="mockHistoryCard" style="display:none;">
+        <h3 style="margin:0 0 10px;font-size:1.02rem;">🏆 最近全真模考战绩</h3>
+        <div id="mockHistoryList" style="font-size:.88rem;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRACTICE & MOCK -->
+    <section class="view" id="view-quiz">
+      <div class="card" id="specialModeBar" style="display:none;background:var(--primary-soft);border-color:var(--primary);padding:12px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong id="specialModeTitle" style="color:var(--primary);">模式进行中</strong>
+            <span id="mockTimerText" style="margin-left:10px;font-weight:700;"></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" id="btnSubmitMock" style="display:none;padding:6px 12px;font-size:.85rem;" onclick="App.submitMock()">交卷核算总分</button>
+            <button class="btn" style="padding:6px 12px;font-size:.85rem;" onclick="App.exitSpecialMode()">退出返回自由题库</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="quizFilterBar">
+        <select id="selCategory" onchange="App.applyQuizFilter()"></select>
+        <select id="selYear" onchange="App.applyQuizFilter()"></select>
+        <select id="selStatus" onchange="App.applyQuizFilter()">
+          <option value="ALL">全部状态</option>
+          <option value="TODO">仅看未做新题</option>
+          <option value="WRONG">🔥 待攻坚错题 (未满3连对)</option>
+          <option value="MASTERED">🎓 已毕业错题 (满3连对)</option>
+          <option value="FAV">★ 我的收藏夹</option>
+        </select>
+        <input type="text" id="inpKeyword" placeholder="搜关键词（如：绩效域、挣值、元数据、Inmon）..." oninput="App.applyQuizFilter()" />
+      </div>
+
+      <div class="card" id="mockResultBox" style="display:none;"></div>
+
+      <div class="card" id="quizCard">
+        <div class="q-header">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="chip" id="qTagBatch">--</span>
+            <span style="font-size:.85rem;color:var(--text-muted);" id="qPosText">0 / 0</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="mastery-dots" id="qMasteryDots" title="错题3连对毕业进度"></span>
+            <button class="icon-btn" id="btnFav" onclick="App.toggleFav()">☆ 收藏</button>
+          </div>
+        </div>
+
+        <div class="q-stem" id="qStem">加载题库中...</div>
+        <div class="opt-list" id="qOptions"></div>
+
+        <div class="exp-panel" id="qExpPanel"></div>
+
+        <div class="quiz-footer">
+          <button class="btn" onclick="App.prevQuestion()">← 上一题</button>
+          <button class="btn" onclick="App.toggleExplanation()">显/隐解析</button>
+          <button class="btn btn-primary" onclick="App.nextQuestion()">下一题 →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:.9rem;">题号导航面板（绿=对 / 红=错 / 蓝=已答）</strong>
+          <span style="font-size:.8rem;color:var(--text-muted);">电脑支持按键 1-4 作答，A/D 切题</span>
+        </div>
+        <div class="q-grid" id="qNavGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FLASHCARDS -->
+    <section class="view" id="view-cards">
+      <div class="card" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong id="fcExamTitle">高项核心速记闪卡</strong>
+          <div style="font-size:.82rem;color:var(--text-muted);">睡前免动笔记忆：点击卡片翻转查看标准口诀与必背表格</div>
+        </div>
+        <select class="input-field" id="selFcFilter" onchange="App.filterFlashcards()" style="padding:6px 10px;">
+          <option value="ALL">全部闪卡</option>
+          <option value="TODO">仅看待强化闪卡</option>
+        </select>
+      </div>
+
+      <div class="flashcard-box" id="fcBox" onclick="App.flipFlashcard()">
+        <span class="fc-side-badge" id="fcBadge">正面 · 提问</span>
+        <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:8px;" id="fcIndexInfo">1 / 15</div>
+        <div class="fc-content" id="fcText">点击翻转</div>
+      </div>
+
+      <div class="quiz-footer" style="margin-top:14px;">
+        <button class="btn" onclick="App.prevFlashcard()">← 上一张</button>
+        <button class="btn" id="btnFcKnown" onclick="App.toggleFlashcardKnown()">标记已熟记</button>
+        <button class="btn btn-primary" onclick="App.nextFlashcard()">下一张 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: 45-WEEK ROADMAP & THESIS -->
+    <section class="view" id="view-plan">
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:1.08rem;">📅 2027 方案 A（上半年高项 + 下半年 CDGA）全年打卡路线</h3>
+        <p style="margin:0 0 14px;font-size:.86rem;color:var(--text-muted);">点击任意阶段即可勾选完成，勾选状态通过云同步在你的手机与电脑间实时保持一致。</p>
+        <div id="roadmapList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:1.04rem;">📝 随身背诵：大型商业银行研发项目高项论文万能首尾（840字）</h3>
+        <details style="margin-bottom:10px;">
+          <summary style="cursor:pointer;font-weight:700;color:var(--primary);">展开背诵：固定项目背景开头段（约 480 字，8 分钟敲完）</summary>
+          <p style="font-size:.9rem;white-space:pre-line;background:var(--surface-2);padding:12px;border-radius:10px;margin-top:8px;">2025年3月，为贯彻落实金融数字化转型与核心技术自主可控（信创）监管要求，解决原有系统在高并发信贷审批场景下响应延迟高、多源风控数据口径不一致及商业数据库维保成本高昂等痛点，某国有大型商业银行软件研发中心正式启动了“新一代智能信贷风控与审批管理平台建设项目”（以下简称本项目）。本项目总投资预算为1360万元（其中成本基准1260万元，管理储备100万元），总工期为12个月（2025年3月至2026年2月）。
+
+本项目主要建设内容包括：全渠道信贷进件中心、分布式规则决策引擎、企业与个人征信数据集成网关、AI辅助反欺诈评分模块以及信创全栈迁移适配子系统。技术架构上，后端基于Spring Cloud微服务架构与国产分布式数据库，部署于行内私有云Kubernetes容器平台，并通过企业服务总线（ESB）与核心账务、征信前置及押品管理等12个上下游系统互联互通。项目采用强矩阵式组织结构，团队高峰期共38人，开发生命周期采用“主干里程碑预测型+业务模块双周敏捷迭代”的混合型开发方法。我在本项目中担任项目经理，全面负责项目的整体规划、跨部门干系人协调、进度成本质量把控及风险与绩效域统筹管理工作。</p>
+        </details>
+        <details>
+          <summary style="cursor:pointer;font-weight:700;color:var(--primary);">展开背诵：万能量化收尾与真实复盘反思段（约 360 字）</summary>
+          <p style="font-size:.9rem;white-space:pre-line;background:var(--surface-2);padding:12px;border-radius:10px;margin-top:8px;">经过团队全体成员历时12个月的协同攻坚，本项目于2026年2月底顺利通过业务主管部门、科技风险及运营中心的联合投产验收并正式上线运行。系统运行平稳，各项核心指标均达到预期绩效目标：单笔线上信贷风控审批平均耗时由45秒缩短至1.8秒以内，核心链路自动化测试与需求跟踪覆盖率达100%，生产严重缺陷逃逸率为0，最终实际总花费1235万元（CPI约为1.02），有力支撑了普惠与零售信贷业务稳健增长。
+
+回顾本项目管理实践，科学的理论指导与精细化落地缺一不可。同时项目中也暴露出一定不足：如在信创分布式数据库联调初期，对异构数据批量跑批兼容性复杂度预估偏乐观，导致第二阶段联调一度滞后5个工作日，后续通过协调资深DBA驻场调优、启用应急储备并快速跟进才追回进度。今后我将进一步强化前端假设验证与过程度量预警，持续提升复杂金融系统的价值交付能力。</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 5: CLOUD SYNC & MULTI-DEVICE -->
+    <section class="view" id="view-sync">
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:1.08rem;">☁️ 手机安卓 App ↔ 电脑 Web/桌面端 双向云同步</h3>
+        <p style="margin:0 0 14px;font-size:.86rem;color:var(--text-muted);">
+          本仓库代码完全开源，但你的刷题记录通过你本人的 GitHub Token 加密保存在你账号下的 <strong>Secret Gist（私有片段）</strong> 中。手机和电脑只需各填一次同一个 Token，无需手抄 Gist ID 即可自动发现并无损合并双方进度！
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:560px;">
+          <label style="font-size:.86rem;font-weight:600;">GitHub Personal Access Token（仅保存在本机浏览器/App，绝不上传公开库）</label>
+          <input type="password" class="input-field" id="inpGhToken" placeholder="粘贴 ghp_... 开头的 Token（仅需勾选 gist 权限）" />
+
+          <label style="font-size:.86rem;font-weight:600;">私有 Gist ID（选填，留空将自动查找或自动创建）</label>
+          <input type="text" class="input-field" id="inpGistId" placeholder="首次同步后自动回填" />
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+            <button class="btn btn-primary" onclick="App.saveAndSync()">🔄 保存配置并立即双向同步</button>
+            <button class="btn" onclick="App.clearSyncToken()">清除本机 Token</button>
+          </div>
+          <div id="syncStatusMsg" style="font-size:.85rem;color:var(--accent);font-weight:600;margin-top:4px;">尚未配置云同步（当前为纯本地离线存储模式）</div>
+        </div>
+
+        <details style="margin-top:14px;font-size:.85rem;color:var(--text-muted);">
+          <summary style="cursor:pointer;font-weight:600;color:var(--text);">📖 30 秒获取免费同步 Token 步骤说明</summary>
+          <ol style="margin:8px 0 0;padding-left:20px;line-height:1.7;">
+            <li>登录 GitHub 网页，点击右上角头像 → <strong>Settings</strong> → 左侧最下方 <strong>Developer settings</strong>。</li>
+            <li>点击 <strong>Personal access tokens</strong> → <strong>Tokens (classic)</strong> → <strong>Generate new token (classic)</strong>。</li>
+            <li>Note 填 <code>cert-2027-sync</code>，Expiration 选 <code>No expiration</code>（或 1 年），下方权限<strong>仅勾选 <code>gist</code> 一项</strong>即可，滑到底部生成。</li>
+            <li>把生成的 <code>ghp_xxxx</code> 字符串在电脑端和手机安卓 App 端各粘贴一次，从此晚上手机刷完题、周末开电脑自动无缝接续！</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:1.04rem;">📱 多端安装与离线文件备份</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <a class="btn btn-primary" id="apkDownloadLink" href="https://github.com/DantesMortti/cert-prep-2027/releases/latest" target="_blank" rel="noopener" style="text-decoration:none;">🤖 下载安卓手机原生 APK 安装包</a>
+          <button class="btn" id="btnInstallPwa" style="display:none;" onclick="App.installPwa()">💻 一键安装为电脑桌面端应用</button>
+          <button class="btn" onclick="App.exportBackupJson()">⬇️ 导出进度 JSON 备份</button>
+          <button class="btn" onclick="document.getElementById('inpImportFile').click()">⬆️ 导入恢复 JSON</button>
+          <input type="file" id="inpImportFile" accept=".json" style="display:none;" onchange="App.importBackupJson(event)" />
+        </div>
+        <div style="font-size:.83rem;color:var(--text-muted);">
+          提示：安卓 APK 内已完整打包全部 617 道双证题库与 26 张速记闪卡，地铁/飞行模式下可 100% 纯离线刷题，联网后自动合并同步。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Ergonomic Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="主导航">
+    <button class="nav-tab active" data-tab="home" onclick="App.switchTab('home')">
+      <span class="nav-ico">🏠</span><span>备考台</span>
+    </button>
+    <button class="nav-tab" data-tab="quiz" onclick="App.switchTab('quiz')">
+      <span class="nav-ico">✍️</span><span>刷题舱</span>
+    </button>
+    <button class="nav-tab" data-tab="cards" onclick="App.switchTab('cards')">
+      <span class="nav-ico">🗂️</span><span>速记卡</span>
+    </button>
+    <button class="nav-tab" data-tab="plan" onclick="App.switchTab('plan')">
+      <span class="nav-ico">📅</span><span>45周计划</span>
+    </button>
+    <button class="nav-tab" data-tab="sync" onclick="App.switchTab('sync')">
+      <span class="nav-ico">☁️</span><span>云同步</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="appToast"></div>
+
+  <script src="./data/gaoxiang_questions.js"></script>
+  <script src="./data/cdga_questions.js"></script>
+  <script src="./data/flashcards.js"></script>
+  <script src="./data/roadmap_2027.js"></script>
+  <script src="./js/sync.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

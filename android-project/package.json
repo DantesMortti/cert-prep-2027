@@ -1,0 +1,11 @@
+{
+  "name": "cert-prep-2027-android",
+  "version": "1.0.0",
+  "description": "Android native wrapper for 2027 Scheme A (Gaoxiang + CDGA) synced exam study app",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "6.1.2",
+    "@capacitor/cli": "6.1.2",
+    "@capacitor/core": "6.1.2"
+  }
+}

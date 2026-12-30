@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.dantesmortti.certprep2027",
+  "appName": "2027双证刷题",
+  "webDir": "../web",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

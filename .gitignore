@@ -1,0 +1,6 @@
+node_modules/
+android-project/node_modules/
+android-project/android/
+*.apk
+.DS_Store
+Thumbs.db
