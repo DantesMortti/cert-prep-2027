@@ -73,10 +73,21 @@
         <button class="action-hero" onclick="App.startMockExam()">
           <div>
             <h3 id="mockHeroTitle">⏱️ 全真限时模考 (75题)</h3>
-            <p id="mockHeroDesc">按官方真实题量与及格线（高项75题45分 / CDGA 100题60分）限时抽卷诊断</p>
+            <p id="mockHeroDesc">从历年真题+高阶模拟题池中随机抽卷（不剧透2027押题密卷），严格限时诊断</p>
           </div>
-          <div style="margin-top:12px;font-weight:700;font-size:.88rem;color:var(--primary);">开启周末全真模考 →</div>
+          <div style="margin-top:12px;font-weight:700;font-size:.88rem;color:var(--primary);">开启随机全真模考 →</div>
         </button>
+      </div>
+
+      <div class="card" id="predictPaperBanner" style="border:1.5px solid var(--accent);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:15px 18px;">
+        <div>
+          <div style="font-weight:800;font-size:1.02rem;color:var(--accent);">🎯 2027年5月《信息系统项目管理师》标准 75 题押题预测密卷</div>
+          <div style="font-size:.85rem;color:var(--text-muted);margin-top:2px;">严格按真卷 1～75 题号结构命制（含AI新规/数据要素/8大绩效域全覆盖/运筹计算/5道专业英语），支持整卷150分钟实战或逐题精读</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="App.browsePredictPaper()">📖 逐题精刷密卷</button>
+          <button class="btn btn-primary" style="background:var(--accent);border-color:var(--accent);" onclick="App.startPredictPaperExam()">🔥 开启押题密卷150分钟实战</button>
+        </div>
       </div>
 
       <div class="card">
@@ -109,6 +120,7 @@
       </div>
 
       <div class="filter-bar" id="quizFilterBar">
+        <select id="selTier" onchange="App.applyQuizFilter()"></select>
         <select id="selCategory" onchange="App.applyQuizFilter()"></select>
         <select id="selYear" onchange="App.applyQuizFilter()"></select>
         <select id="selStatus" onchange="App.applyQuizFilter()">
@@ -250,7 +262,7 @@
           <input type="file" id="inpImportFile" accept=".json" style="display:none;" onchange="App.importBackupJson(event)" />
         </div>
         <div style="font-size:.83rem;color:var(--text-muted);">
-          提示：安卓 APK 内已完整打包全部 487 道双证题库与 26 张速记闪卡，地铁/飞行模式下可 100% 纯离线刷题，联网后自动合并同步。
+          提示：安卓 APK 内已完整打包全部 699 道双证精校题库（高项 591 题：374 真题 + 142 高阶模拟 + 75 标准押题密卷；CDGA 108 题）与 26 张速记闪卡，地铁/飞行模式下可 100% 纯离线刷题，联网后自动合并同步。
         </div>
       </div>
     </section>

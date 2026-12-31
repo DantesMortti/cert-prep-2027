@@ -13,8 +13,8 @@
    * 直接访问：**https://dantesmortti.github.io/cert-prep-2027/**
    * 在电脑 Edge / Chrome 浏览器打开后，点击地址栏右侧的 **“安装应用”** 图标（或页面内【云同步】→【一键安装为电脑桌面端应用】），即可固定到桌面与任务栏，断网亦可离线运行。
 2. **📱 安卓手机原生 App（晚间护眼刷题专版）**：
-   * 前往 **[GitHub Releases 最新版本页面](https://github.com/DantesMortti/cert-prep-2027/releases/latest)** 下载 **`CertPrep2027-Android-v1.1.apk`** 安装到手机。
-   * 内置完整离线题库，晚间 20:00 后自动开启**深色护眼模式（Slate Night Theme）**与底部单手拇指导航。
+   * 前往 **[GitHub Releases 最新版本页面](https://github.com/DantesMortti/cert-prep-2027/releases/latest)** 下载 **`CertPrep2027-Android-v1.2.apk`** 安装到手机。
+   * 内置完整 **699 道双证精校题库（高项 591 题 = 374 道 2023–2026 精校真题 + 142 道第 4 版高阶情境/重难点计算模拟题 + 75 道 2027 标准押题预测密卷；CDGA 108 题）**，晚间 20:00 后自动开启**深色护眼模式（Slate Night Theme）**与底部单手拇指导航。
 3. **💻 Windows 本地一键启动**：
    * 克隆仓库后双击根目录下的 `启动本地桌面端.bat` 即可在本地 `http://localhost:8765` 运行。
 

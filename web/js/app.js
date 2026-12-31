@@ -133,6 +133,9 @@
     document.getElementById('mockHeroTitle').textContent = `⏱️ 全真限时模考 (${meta.mockCount}题)`;
     document.getElementById('mockHeroDesc').textContent = `严格按官方标准：${meta.mockCount}道单选 / ${meta.mockMinutes}分钟 / ${meta.passScore}分及格`;
 
+    const predBanner = document.getElementById('predictPaperBanner');
+    if (predBanner) predBanner.style.display = examKey === 'gaoxiang' ? 'flex' : 'none';
+
     populateFilterDropdowns();
     applyQuizFilter();
     filterFlashcards();
@@ -262,27 +265,49 @@
 
   function populateFilterDropdowns() {
     const bank = EXAM_META[curExam].bank();
+    const realCnt = bank.filter(q => q.tier === 'real').length;
+    const mockCnt = bank.filter(q => q.tier === 'mock').length;
+    const predCnt = bank.filter(q => q.tier === 'predict').length;
+
+    const selTier = document.getElementById('selTier');
+    if (selTier) {
+      if (curExam === 'gaoxiang') {
+        selTier.style.display = 'inline-block';
+        selTier.innerHTML =
+          `<option value="ALL">全部题源 (${bank.length}题)</option>` +
+          `<option value="real">🏛️ 历年真题精校 (${realCnt}题)</option>` +
+          `<option value="mock">🧪 第4版高阶模拟 (${mockCnt}题)</option>` +
+          `<option value="predict">🎯 2027押题密卷 (${predCnt}题)</option>`;
+      } else {
+        selTier.style.display = 'none';
+        selTier.innerHTML = `<option value="ALL">全部题库 (${bank.length}题)</option>`;
+      }
+    }
+
     const cats = [...new Set(bank.map(q => q.category))].sort();
     const years = [...new Set(bank.map(q => q.year))].sort().reverse();
 
     const selCat = document.getElementById('selCategory');
-    selCat.innerHTML = `<option value="ALL">全部章节模块 (${bank.length}题)</option>` +
+    selCat.innerHTML = `<option value="ALL">全部章节模块</option>` +
       cats.map(c => `<option value="${c}">${c}</option>`).join('');
 
     const selYear = document.getElementById('selYear');
-    selYear.innerHTML = `<option value="ALL">全部年份/来源</option>` +
+    selYear.innerHTML = `<option value="ALL">全部年份/批次</option>` +
       years.map(y => `<option value="${y}">${y}</option>`).join('');
   }
 
   function applyQuizFilter() {
     if (specialMode) return;
     const bank = EXAM_META[curExam].bank();
+    const tierEl = document.getElementById('selTier');
+    const tier = tierEl ? tierEl.value : 'ALL';
     const cat = document.getElementById('selCategory').value;
     const yr = document.getElementById('selYear').value;
     const st = document.getElementById('selStatus').value;
     const kw = document.getElementById('inpKeyword').value.trim().toLowerCase();
 
     activeList = bank.filter(q => {
+      if (tier !== 'ALL' && q.tier !== tier) return false;
       if (cat !== 'ALL' && q.category !== cat) return false;
       if (yr !== 'ALL' && q.year !== yr) return false;
       const r = state.records[q.id];
@@ -354,11 +379,16 @@
     }
   }
 
-  // Training Expert Mode 3: Full Timed Mock Exam
-  function startMockExam() {
+  // Training Expert Mode 3: Full Timed Mock Exam (random draw from real+mock, or ordered 75-question 2027 Secret Prediction Paper)
+  function startMockExam(usePredictPaper = false) {
     const meta = EXAM_META[curExam];
-    const bank = meta.bank().filter(q => q.year !== '2027预测');
-    const pool = [...bank].sort(() => Math.random() - 0.5).slice(0, Math.min(meta.mockCount, bank.length));
+    let pool;
+    if (usePredictPaper && curExam === 'gaoxiang') {
+      pool = meta.bank().filter(q => q.tier === 'predict');
+    } else {
+      const bank = meta.bank().filter(q => q.tier !== 'predict');
+      pool = [...bank].sort(() => Math.random() - 0.5).slice(0, Math.min(meta.mockCount, bank.length));
+    }
 
     specialMode = 'mock';
     mockSubmitted = false;
@@ -371,7 +401,9 @@
     document.getElementById('quizFilterBar').style.display = 'none';
     document.getElementById('mockResultBox').style.display = 'none';
     document.getElementById('btnSubmitMock').style.display = 'inline-block';
-    document.getElementById('specialModeTitle').textContent = `⏱️ ${meta.name} 全真模考 (${pool.length}题)`;
+    document.getElementById('specialModeTitle').textContent = usePredictPaper
+      ? `🎯 2027年5月高项标准押题预测密卷 (${pool.length}题按真卷题号顺序)`
+      : `⏱️ ${meta.name} 全真限时模考 (${pool.length}题)`;
 
     clearInterval(mockTimer);
     const updateClock = () => {
@@ -485,7 +517,8 @@
 
     const q = activeList[qIdx];
     const rec = state.records[q.id] || {};
-    document.getElementById('qTagBatch').textContent = `${q.batch} · ${q.category}`;
+    const tierBadge = q.tier === 'predict' ? '🎯 押题密卷' : (q.tier === 'mock' ? '🧪 高阶模拟' : '🏛️ 历年真题');
+    document.getElementById('qTagBatch').textContent = `${tierBadge} · ${q.batch} · ${q.category}`;
     document.getElementById('qPosText').textContent = `第 ${qIdx + 1} / ${activeList.length} 题`;
     document.getElementById('btnFav').textContent = rec.fav ? '★ 已收藏' : '☆ 收藏';
 
@@ -794,6 +827,22 @@
     }
   });
 
+  function browsePredictPaper() {
+    exitSpecialMode(true);
+    const tierEl = document.getElementById('selTier');
+    if (tierEl) tierEl.value = 'predict';
+    document.getElementById('selCategory').value = 'ALL';
+    document.getElementById('selYear').value = 'ALL';
+    document.getElementById('selStatus').value = 'ALL';
+    document.getElementById('inpKeyword').value = '';
+    applyQuizFilter();
+    switchTab('quiz');
+  }
+
+  function startPredictPaperExam() {
+    startMockExam(true);
+  }
+
   global.App = {
     switchExam,
     switchTab,
@@ -802,6 +851,8 @@
     startNightSprint,
     startWrongDrill,
     startMockExam,
+    browsePredictPaper,
+    startPredictPaperExam,
     submitMock,
     exitSpecialMode,
     prevQuestion,
